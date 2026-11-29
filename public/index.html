@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Synthetic case operations dashboard for accountable ownership and specialist handoffs.">
+  <title>Operations workspace · CaseFlow AI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> CaseFlow AI</div>
+      <button id="reset" class="button reset" type="button">Reset demo</button>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="page-heading">
+      <div>
+        <h1>Operations workspace</h1>
+        <p>One Case, One Accountable Owner, One Shared Case Card.</p>
+      </div>
+      <button id="create" class="button primary" type="button" disabled><span aria-hidden="true">+</span> New case</button>
+    </div>
+    <section class="kpis" id="kpis" aria-label="Portfolio metrics" aria-busy="true"></section>
+    <div id="feedback" role="status" aria-live="polite"></div>
+    <div class="workspace">
+      <section class="panel queue" aria-labelledby="queue-title">
+        <div class="queue-header">
+          <div class="section-heading"><h2 id="queue-title">Case queue</h2><span id="queue-count"></span></div>
+          <label class="visually-hidden" for="search">Search cases</label>
+          <input id="search" type="search" placeholder="Search case, requester or owner" autocomplete="off">
+          <div id="filters" class="filters" role="group" aria-label="Filter by scenario">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="delayed" aria-pressed="false">Delayed update</button>
+            <button type="button" data-filter="unaccepted" aria-pressed="false">Unaccepted</button>
+            <button type="button" data-filter="stale" aria-pressed="false">Stale</button>
+            <button type="button" data-filter="unavailable" aria-pressed="false">Owner unavailable</button>
+            <button type="button" data-filter="healthy" aria-pressed="false">Healthy</button>
+          </div>
+        </div>
+        <ul id="queue-list" aria-label="Cases"><li class="empty">Loading demo cases…</li></ul>
+      </section>
+      <section id="case-card" class="panel case-card" aria-label="Shared Case Card"><p class="empty">Loading shared case card…</p></section>
+    </div>
+    <details class="panel workload">
+      <summary>Department workload</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Department</th><th scope="col">Accountable</th><th scope="col">Active specialist</th><th scope="col">Pending handoffs</th></tr></thead>
+          <tbody id="workload"></tbody>
+        </table>
+      </div>
+    </details>
+    <footer>Synthetic portfolio demo · Times are displayed in your local timezone.</footer>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="section-heading">
+        <h2 id="editor-title"></h2>
+        <button class="button close" type="button" data-close aria-label="Close dialog">×</button>
+      </div>
+      <div id="editor-fields"></div>
+      <p id="editor-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-close>Cancel</button>
+        <button class="button primary" id="editor-submit" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
