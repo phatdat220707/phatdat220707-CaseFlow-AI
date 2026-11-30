@@ -235,7 +235,7 @@ export function buildCaseCard(record, now) {
   const firstUpdateBreached = firstUpdateElapsed > firstUpdateSlaMinutes;
   const riskFlags = [];
   if (status !== 'RESOLVED') {
-    if (firstUpdateBreached) riskFlags.push('DELAYED_FIRST_UPDATE');
+    if (firstMeaningfulUpdateAt === null && firstUpdateBreached) riskFlags.push('DELAYED_FIRST_UPDATE');
     if (pending && minutesBetween(pending.proposedAt, at) > pending.slaMinutes) riskFlags.push('UNACCEPTED_HANDOFF');
     if (minutesBetween(lastMeaningfulUpdateAt ?? createdAt, at) > FRESHNESS_MINUTES ||
         (expectedCompletionAt && at > expectedCompletionAt && (!lastMeaningfulUpdateAt || lastMeaningfulUpdateAt <= expectedCompletionAt))) {
@@ -275,6 +275,7 @@ export function computeMetrics(cases, now) {
     averageTtfmuMinutes: times.length ? times.reduce((sum, value) => sum + value, 0) / times.length : null,
     p95TtfmuMinutes: times.length ? times[Math.ceil(0.95 * times.length) - 1] : null,
     ttfmuBreachCount: cards.filter(card => card.sla.firstUpdateBreached).length,
+    delayedFirstUpdatesCount: open.filter(card => card.riskFlags.includes('DELAYED_FIRST_UPDATE')).length,
     unacceptedHandoffsCount: open.filter(card => card.riskFlags.includes('UNACCEPTED_HANDOFF')).length,
     staleCasesCount: open.filter(card => card.riskFlags.includes('STALE_CASE')).length,
     unavailableOwnerAlerts: open.filter(card => card.riskFlags.includes('UNAVAILABLE_OWNER')).length,

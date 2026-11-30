@@ -9,62 +9,80 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="topbar">
-    <div class="shell topbar-inner">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> CaseFlow AI</div>
-      <button id="reset" class="button reset" type="button">Reset demo</button>
+    <a class="brand" href="#workspace"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>CaseFlow AI</a>
+    <div class="topbar-tools">
+      <span class="demo-label">Synthetic demo</span>
+      <button id="reset" class="button" type="button" data-testid="action-reset">Reset demo</button>
     </div>
   </header>
-  <main class="shell">
-    <div class="page-heading">
-      <div>
-        <h1>Operations workspace</h1>
-        <p>One Case, One Accountable Owner, One Shared Case Card.</p>
-      </div>
-      <button id="create" class="button primary" type="button" disabled><span aria-hidden="true">+</span> New case</button>
-    </div>
-    <section class="kpis" id="kpis" aria-label="Portfolio metrics" aria-busy="true"></section>
-    <div id="feedback" role="status" aria-live="polite"></div>
-    <div class="workspace">
-      <section class="panel queue" aria-labelledby="queue-title">
-        <div class="queue-header">
-          <div class="section-heading"><h2 id="queue-title">Case queue</h2><span id="queue-count"></span></div>
-          <label class="visually-hidden" for="search">Search cases</label>
-          <input id="search" type="search" placeholder="Search case, requester or owner" autocomplete="off">
-          <div id="filters" class="filters" role="group" aria-label="Filter by scenario">
-            <button type="button" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" data-filter="delayed" aria-pressed="false">Delayed update</button>
-            <button type="button" data-filter="unaccepted" aria-pressed="false">Unaccepted</button>
-            <button type="button" data-filter="stale" aria-pressed="false">Stale</button>
-            <button type="button" data-filter="unavailable" aria-pressed="false">Owner unavailable</button>
-            <button type="button" data-filter="healthy" aria-pressed="false">Healthy</button>
-          </div>
+  <div class="app-shell">
+    <nav class="rail" aria-label="Workspace navigation">
+      <a href="#metrics">Overview</a>
+      <a href="#queue">Case queue</a>
+      <a href="#case-card">Shared Case Card</a>
+      <a href="#department-workload">Department workload</a>
+    </nav>
+    <main id="workspace" tabindex="-1">
+      <div class="page-heading">
+        <div>
+          <h1>Operations workspace</h1>
+          <p>Monitor case risks, ownership, and specialist handoffs.</p>
         </div>
-        <ul id="queue-list" aria-label="Cases"><li class="empty">Loading demo cases…</li></ul>
-      </section>
-      <section id="case-card" class="panel case-card" aria-label="Shared Case Card"><p class="empty">Loading shared case card…</p></section>
-    </div>
-    <details class="panel workload">
-      <summary>Department workload</summary>
-      <div class="table-wrap">
+        <button id="create" class="button primary" type="button" data-testid="action-create" disabled><span aria-hidden="true">+</span> New case</button>
+      </div>
+      <section class="kpis" id="metrics" aria-label="Portfolio metrics" aria-busy="true"></section>
+      <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true" data-testid="toast"></div>
+      <div class="workspace">
+        <section class="panel queue" id="queue" aria-labelledby="queue-title">
+          <div class="queue-header">
+            <div class="section-heading"><h2 id="queue-title">Case queue</h2><span id="queue-count" data-testid="queue-count"></span></div>
+            <label class="visually-hidden" for="search">Search cases</label>
+            <input id="search" data-testid="case-search" type="search" placeholder="Search cases, owners, or departments" autocomplete="off">
+            <div id="filters" class="filters" role="group" aria-label="Filter by risk">
+              <button type="button" data-filter="all" data-testid="filter-all" aria-pressed="true">All</button>
+              <button type="button" data-filter="delayed" data-testid="filter-delayed" aria-pressed="false">Delayed update</button>
+              <button type="button" data-filter="unaccepted" data-testid="filter-unaccepted" aria-pressed="false">Unaccepted</button>
+              <button type="button" data-filter="stale" data-testid="filter-stale" aria-pressed="false">Stale</button>
+              <button type="button" data-filter="unavailable" data-testid="filter-unavailable" aria-pressed="false">Owner unavailable</button>
+              <button type="button" data-filter="healthy" data-testid="filter-healthy" aria-pressed="false">Healthy</button>
+            </div>
+          </div>
+          <table class="queue-table" aria-labelledby="queue-title" role="table">
+            <thead role="rowgroup"><tr role="row">
+              <th scope="col" role="columnheader">Case / Priority</th>
+              <th scope="col" role="columnheader">Status</th>
+              <th scope="col" role="columnheader">Owner</th>
+              <th scope="col" role="columnheader">Specialist</th>
+              <th scope="col" role="columnheader">Risk</th>
+            </tr></thead>
+            <tbody id="queue-list" role="rowgroup"></tbody>
+          </table>
+          <p id="queue-empty" class="empty" role="status">Loading demo cases…</p>
+        </section>
+        <aside id="case-card" class="panel case-card" aria-label="Shared Case Card" data-testid="case-card-panel"><p class="empty">Loading shared case card…</p></aside>
+      </div>
+      <details class="panel workload" id="department-workload">
+        <summary>Department workload</summary>
         <table>
           <thead><tr><th scope="col">Department</th><th scope="col">Accountable</th><th scope="col">Active specialist</th><th scope="col">Pending handoffs</th></tr></thead>
           <tbody id="workload"></tbody>
         </table>
-      </div>
-    </details>
-    <footer>Synthetic portfolio demo · Times are displayed in your local timezone.</footer>
-  </main>
+      </details>
+      <footer>Times are displayed in your local timezone.</footer>
+    </main>
+  </div>
   <dialog id="editor" aria-labelledby="editor-title">
-    <form id="editor-form">
+    <form id="editor-form" aria-labelledby="editor-title">
       <div class="section-heading">
         <h2 id="editor-title"></h2>
-        <button class="button close" type="button" data-close aria-label="Close dialog">×</button>
+        <button class="button close" type="button" data-close aria-label="Close dialog" data-testid="editor-close">×</button>
       </div>
       <div id="editor-fields"></div>
-      <p id="editor-error" role="alert"></p>
+      <p id="editor-error" role="alert" data-testid="editor-error"></p>
       <div class="dialog-actions">
-        <button class="button" type="button" data-close>Cancel</button>
+        <button class="button" type="button" data-close data-testid="editor-cancel">Cancel</button>
         <button class="button primary" id="editor-submit" type="submit">Save</button>
       </div>
     </form>

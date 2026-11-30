@@ -45,12 +45,12 @@ Each HTTP operation uses one clock reading. The domain reads timestamps from the
 
 | Risk | Rule |
 | --- | --- |
-| Delayed first update | Time from creation to the first meaningful update exceeds the priority target. Targets are 60 minutes for P1, 120 for P2, and 240 for P3. Before the first update, measure through the current time for open cases and through closure for resolved cases. A late update preserves the breach. |
+| Delayed first update | An open case is still awaiting a first meaningful update and exceeds the priority target. Targets are 60 minutes for P1, 120 for P2, and 240 for P3. A late update clears the alert and preserves the SLA breach. |
 | Unaccepted handoff | A pending packet exceeds its configured acceptance deadline. |
 | Stale case | The last meaningful update, or creation before the first update, is more than 24 hours old. This also triggers if the expected completion time passes without a meaningful update after that ETA. |
 | Unavailable owner | The current owner’s directory availability is `UNAVAILABLE`. The case card offers the configured backup if eligible. |
 
-Deadlines are inclusive. The first instant past a deadline is a breach. Resolved cases have no live risk flags. Portfolio first-update breaches include historical results on resolved cases. Average and nearest-rank p95 use measured first-update times only and are empty until there is a measurement. Department workload counts open case ownership, active specialist assignments, and pending packets separately.
+Deadlines are inclusive. The first instant past a deadline is a breach. Resolved cases have no live risk flags. For SLA calculation, use the measured first-update time when available. Before the first update, measure through the current time for open cases or through closure for resolved cases. Portfolio first-update breaches include resolved cases. Average and nearest-rank p95 use measured first-update times only and are empty until there is a measurement. Department workload counts open case ownership, active specialist assignments, and pending packets separately.
 
 ## Request lifecycle
 

@@ -26,7 +26,7 @@ async function harness(t, options = {}) {
     const response = await fetch(base + path, {
       method, body, headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
     });
-    const result = response.headers.get('content-type').startsWith('application/json') ? await response.json() : await response.text();
+    const result = response.headers.get('content-type')?.startsWith('application/json') ? await response.json() : await response.text();
     return { status: response.status, headers: response.headers, body: result };
   }
   return { call, setMinutes: minutes => { now = at(minutes); } };
@@ -34,11 +34,12 @@ async function harness(t, options = {}) {
 
 test('serves health, static assets and searchable / filterable dashboard with portfolio totals', async t => {
   const { call } = await harness(t);
-  const [health, page, css, js, dashboard, search] = await Promise.all([
+  const [health, page, css, js, dashboard, search, favicon] = await Promise.all([
     call('/api/health'), call('/'), call('/styles.css'), call('/app.js'),
-    call('/api/dashboard'), call('/api/dashboard?search=billing'),
+    call('/api/dashboard'), call('/api/dashboard?search=billing'), call('/favicon.ico'),
   ]);
   assert.deepEqual(health.body, { status: 'ok' });
+  assert.equal(favicon.status, 204);
   for (const response of [page, health, css, js]) {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
@@ -59,6 +60,23 @@ test('serves health, static assets and searchable / filterable dashboard with po
     assert.deepEqual(body.cases.map(card => card.id).sort(), ids);
     assert.equal(body.metrics.totalCases, 6);
   }
+});
+
+test('posting the first update clears the queue alert and retains the SLA breach', async t => {
+  const { call } = await harness(t);
+  const posted = await call('/api/cases/CF-1042/updates', {
+    method: 'POST', payload: { kind: 'meaningful', message: 'Confirmed the affected zones.' },
+  });
+  assert.equal(posted.status, 200);
+  assert.equal(posted.body.timeToFirstMeaningfulUpdateMinutes, 270);
+  assert.equal(posted.body.sla.firstUpdateBreached, true);
+  assert.deepEqual(posted.body.riskFlags, []);
+  const { body: delayed } = await call('/api/dashboard?filter=delayed');
+  assert.deepEqual(delayed.cases, []);
+  assert.equal(delayed.metrics.delayedFirstUpdatesCount, 0);
+  assert.equal(delayed.metrics.ttfmuBreachCount, 1);
+  const { body: healthy } = await call('/api/dashboard?filter=healthy');
+  assert.ok(healthy.cases.some(card => card.id === 'CF-1042'));
 });
 
 test('creates, reads, updates, resolves and reopens a case using a pluggable clock', async t => {

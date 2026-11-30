@@ -130,7 +130,7 @@ export function createApp({ initialCases, initialPeople, clock = () => new Date(
     const records = [...cases.values()];
     const cards = records.map(record => buildCaseCard(record, now)).reverse().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const visible = cards.filter(card => {
-      if (filter === 'healthy' && (card.riskFlags.length || card.sla.firstUpdateBreached)) return false;
+      if (filter === 'healthy' && card.riskFlags.length) return false;
       if (filters.has(filter) && !card.riskFlags.includes(filters.get(filter))) return false;
       return !search || [card.id, card.title, card.requester, card.accountableOwner.name, card.accountableOwner.department,
         card.activeSpecialistDepartment, card.pendingHandoff?.targetDepartment]
@@ -144,6 +144,10 @@ export function createApp({ initialCases, initialPeople, clock = () => new Date(
       const url = new URL(request.url, 'http://localhost');
       const { pathname } = url;
       const method = request.method;
+      if ((method === 'GET' || method === 'HEAD') && pathname === '/favicon.ico') {
+        response.writeHead(204, headers);
+        return response.end();
+      }
       if ((method === 'GET' || method === 'HEAD') && staticFiles.has(pathname)) {
         const [filename, type] = staticFiles.get(pathname);
         const content = await readFile(new URL(`../public/${filename}`, import.meta.url));

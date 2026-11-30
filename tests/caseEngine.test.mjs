@@ -53,7 +53,8 @@ test('all four seeded failure modes are distinct and drive portfolio metrics', (
   const metrics = computeMetrics(cases, at(0));
   assert.deepEqual({ ...metrics, departmentWorkload: undefined }, {
     totalCases: 6, openCases: 5, averageTtfmuMinutes: 15.6, p95TtfmuMinutes: 20, ttfmuBreachCount: 1,
-    unacceptedHandoffsCount: 1, staleCasesCount: 1, unavailableOwnerAlerts: 1, departmentWorkload: undefined,
+    delayedFirstUpdatesCount: 1, unacceptedHandoffsCount: 1, staleCasesCount: 1, unavailableOwnerAlerts: 1,
+    departmentWorkload: undefined,
   });
   assert.deepEqual(metrics.departmentWorkload.find(item => item.department === 'Billing & Finance'), {
     department: 'Billing & Finance', accountable: 0, activeSpecialist: 0, pendingHandoffs: 1,
@@ -69,7 +70,10 @@ test('risk thresholds trigger strictly after deadlines, including overdue ETA wi
   assert.ok(!buildCaseCard(record, at(100)).riskFlags.includes('STALE_CASE'));
   assert.ok(buildCaseCard(record, at(101)).riskFlags.includes('STALE_CASE'));
   record = addUpdate(record, { kind: 'meaningful', message: 'Confirmed the revised inspection window.' }, at(102));
-  assert.deepEqual(buildCaseCard(record, at(103)).riskFlags, ['DELAYED_FIRST_UPDATE', 'UNACCEPTED_HANDOFF']);
+  const updated = buildCaseCard(record, at(103));
+  assert.deepEqual(updated.riskFlags, ['UNACCEPTED_HANDOFF']);
+  assert.equal(updated.timeToFirstMeaningfulUpdateMinutes, 102);
+  assert.equal(updated.sla.firstUpdateBreached, true);
   assert.ok(!buildCaseCard(record, at(1542)).riskFlags.includes('STALE_CASE'));
   assert.ok(buildCaseCard(record, at(1543)).riskFlags.includes('STALE_CASE'));
 });
