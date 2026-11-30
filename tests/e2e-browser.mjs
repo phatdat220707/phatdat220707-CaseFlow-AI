@@ -252,6 +252,10 @@ async function exercise(cdp, base, screenshots) {
   await viewport(1280, 900);
   await screenshot('desktop-dashboard.png');
   await screenshot('desktop-case-card.png', panel);
+  const smallTargets = await evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, summary')]
+    .filter(el => el.getClientRects().length && getComputedStyle(el).position !== 'absolute')
+    .filter(el => el.getBoundingClientRect().height < 24).map(el => el.textContent.trim()));
+  assert.deepEqual(smallTargets, [], 'Interactive targets must be at least 24px tall (WCAG 2.5.8)');
   await viewport(820, 1050);
   await checkAccessibleNames();
   await viewport(390, 844);
