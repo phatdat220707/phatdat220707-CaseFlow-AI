@@ -2,6 +2,11 @@
 
 CaseFlow AI is an original case-management prototype for service operations. It uses synthetic cases to demonstrate how a team can spot missed updates, stalled handoffs, stale work, and gaps in owner coverage from a single queue.
 
+## CV summary
+
+- Built a dependency-free Node.js case-management prototype that tracks first-update SLAs, specialist handoffs, and accountable-owner transfers across a shared case queue.
+- Tested the case state transitions and HTTP APIs with 13 automated tests, plus a Chromium end-to-end check covering operator workflows and keyboard accessibility.
+
 ## Problem and operating principle
 
 A case can involve several departments from intake to closure. When ownership and progress are spread across tools, it is hard to tell who owes the requester an update or whether a specialist has accepted work. CaseFlow AI gives each case **one accountable owner and one Shared Case Card**. A specialist accepts a defined packet of work. The owner remains responsible for requester communication, SLA follow-up, and closure until an explicit transfer.
@@ -34,4 +39,4 @@ A zero-dependency Node.js 24 server validates JSON requests and manages the in-m
 
 ## Scope and limitations
 
-The interface design is original, and all people, companies, cases, and activity are synthetic. The displayed metrics measure the demo records. Data is in memory and resettable, and the local prototype has no authentication, role permissions, persistent storage, integrations, or notifications. Operators classify updates manually. SLA calculations use elapsed minutes, including nights and weekends.
+All people, companies, cases, and activity are synthetic. The displayed metrics measure the demo records. Risk flags and SLA calculations use deterministic rules. Operators classify updates manually, and the prototype makes no model calls. Data is in memory and resettable, and the local prototype has no authentication, role permissions, persistent storage, integrations, or notifications. SLA calculations use elapsed minutes, including nights and weekends.
