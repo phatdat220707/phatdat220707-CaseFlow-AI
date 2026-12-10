@@ -1,18 +1,26 @@
 # CaseFlow AI
 
-CaseFlow AI is a local portfolio demo for service operations. The queue shows which cases need attention. Each Shared Case Card brings together progress, accountability, specialist handoffs, SLA deadlines, and the case timeline.
+CaseFlow AI is a case-management prototype for service teams. A shared queue flags overdue customer updates, stalled handoffs, stale cases, and unavailable owners. Each case keeps a named accountable owner, an SLA record, and a timeline of decisions.
 
-**One Case, One Accountable Owner, One Shared Case Card.** The accountable owner coordinates customer communication, progress, SLAs, and closure. A department can take on specialist work while the same person remains accountable for the case.
+[Quick demo](#try-it-in-one-minute) · [Mobile view](docs/screenshots/mobile-queue.png) · [Architecture](ARCHITECTURE.md) · [Verification evidence](docs/EVIDENCE.md)
 
-All companies, departments, people, cases, and activity in the demo are synthetic. Any resemblance to real people or organizations is coincidental.
+![Desktop dashboard showing the case queue, SLA risk counters, and the selected case's owner, next action, and timeline controls](docs/screenshots/desktop-dashboard.png)
 
-See the [three-minute demo script](docs/DEMO.md) for a walkthrough and the [portfolio overview](docs/PORTFOLIO.md) for the design, metrics, and limitations.
+**Demo scope:** Six synthetic cases, rule-based risk and SLA calculation, and manual classification of customer updates. The prototype runs locally with in-memory state. It uses no model or external service and has no user accounts.
 
 ## Quickstart
 
-Use Node.js 24. From the project directory, run `npm start` and open [the local operations workspace](http://127.0.0.1:4173). No dependency installation is required and the app works offline. The supplied Windows runtime can launch it directly with `E:\node.exe src/index.mjs`.
+With Node.js 24, run `npm start` from the repository root and open [the local operations workspace](http://127.0.0.1:4173). There are no dependencies to install. If you have Node but no npm, run `node src/index.mjs`.
 
-The server binds to `127.0.0.1`. Set `PORT` to select a different local port. This MVP stores changes in memory. Restarting the server or choosing **Reset demo** restores the six scenarios.
+The server binds to `127.0.0.1`. Set `PORT` to use another port. Restart the server or choose **Reset demo** to restore all six scenarios.
+
+## Try it in one minute
+
+1. Click **Delayed update** and open **CF-1042**. Post a meaningful update such as “Confirmed the affected zones and shared the recovery plan.” The live alert clears and the first-update SLA still shows **Breached**.
+2. Click **Unaccepted** and open **CF-1041**. Accept the Billing & Finance handoff. The department becomes the active specialist and Daniel Ho remains the accountable owner.
+3. Click **Owner unavailable** and open **CF-1039**. Transfer to the backup owner. Sofia Alvarez takes ownership and Vendor Dispatch remains the active specialist.
+
+See the [full walkthrough](docs/DEMO.md) and [portfolio overview](docs/PORTFOLIO.md) for additional workflows and metric definitions.
 
 ## Synthetic scenarios
 
@@ -47,10 +55,10 @@ JSON mutations use `Content-Type: application/json`. Datetimes use ISO 8601 with
 
 ## Tests
 
-Run `npm test`. To use the bundled Windows runtime directly, run `E:\node.exe --test --test-isolation=none`. The npm script uses this mode so Node can run the suite in environments that restrict child processes. On a host that allows child-process creation, `E:\node.exe --test` also runs both suites. HTTP tests use a random loopback port and need no running server.
+Run `npm test` or `node --test --test-isolation=none`. This runs the domain and HTTP suites. The HTTP tests start their own server on a random loopback port.
 
 On a host that can launch Chrome or Edge, run `npm run test:e2e`. The script starts its own server on a random loopback port and uses a temporary headless browser profile. It checks the dashboard, workflows, validation, keyboard navigation, accessible names, overflow, and browser errors. The runner checks standard Windows browser paths or uses the executable in `CHROME_PATH`.
 
-Run `npm run test:e2e -- --screenshots ./screenshots` to save `desktop-dashboard.png`, `desktop-case-card.png`, `mobile-queue.png`, and `mobile-card.png`. With the bundled runtime, use `E:\node.exe tests/e2e-browser.mjs --screenshots ./screenshots`.
+Run `npm run test:e2e -- --screenshots ./screenshots` to save `desktop-dashboard.png`, `desktop-case-card.png`, `mobile-queue.png`, and `mobile-card.png`. Without npm, use `node tests/e2e-browser.mjs --screenshots ./screenshots`.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for state transitions, SLA rules, and persistence options.
